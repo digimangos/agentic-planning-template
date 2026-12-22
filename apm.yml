@@ -1,0 +1,23 @@
+# Shared skills for this Home repository, managed with APM, which is required
+# to download them: https://microsoft.github.io/apm/getting-started/installation/
+# Run `apm install` to deploy them, then commit apm.yml, apm.lock.yaml,
+# .gitattributes and the deployed skills. The repo-setup skill does this for you.
+name: home
+version: 1.0.0
+description: Shared skills for this Home repository
+
+# copilot and codex deploy to .agents/skills/; claude deploys to .claude/skills/.
+targets:
+  - copilot
+  - codex
+  - claude
+
+# Each skill is installed on its own, pinned to a release. Keep the four
+# digimangos/agent-skills entries on the same tag: they link to each other.
+dependencies:
+  apm:
+    - digimangos/agent-skills/skills/github-backlog-planning#v1.2.0
+    - digimangos/agent-skills/skills/github-issue-clarification#v1.2.0
+    - digimangos/agent-skills/skills/github-issue-delivery#v1.2.0
+    - digimangos/agent-skills/skills/repository-understanding-and-adrs#v1.2.0
+  mcp: []

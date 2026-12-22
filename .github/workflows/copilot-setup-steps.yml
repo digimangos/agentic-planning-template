@@ -1,0 +1,100 @@
+name: Copilot Setup Steps
+
+on:
+  workflow_dispatch:
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the backlog
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate implementation repository configuration
+        id: context
+        env:
+          REPOSITORIES: ${{ vars.IMPLEMENTATION_REPOSITORIES || '[]' }}
+          APP_CLIENT_ID: ${{ vars.CONTEXT_APP_CLIENT_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.CONTEXT_APP_PRIVATE_KEY }}
+        shell: bash
+        run: |
+          repositories="$(jq -cers '
+            if length == 1 then .[0] else error("Expected one JSON array") end
+            |
+            if type == "array" and length <= 20 and all(.[];
+              type == "string" and test("^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,49}\\z")
+              and (endswith(".") or endswith(".git") | not))
+            then . else error("IMPLEMENTATION_REPOSITORIES must be a JSON array of up to 20 owner/repository names") end
+            | map(split("/")[1] | ascii_downcase) as $names
+            | if ($names | unique | length) != length or any($names[];
+                IN("awaiting-clarification", "ready-for-planning", "ready-for-implementation"))
+              then error("Use distinct repository names that are not lifecycle labels") else join(",") end
+          ' <<< "$REPOSITORIES")"
+          printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
+          [[ -n "$repositories" ]] || exit 0
+
+          if [[ -z "$APP_CLIENT_ID" && -z "$APP_PRIVATE_KEY" ]]; then
+            exit 0
+          fi
+          if [[ -z "$APP_CLIENT_ID" || -z "$APP_PRIVATE_KEY" ]]; then
+            echo "::error::Set both CONTEXT_APP_CLIENT_ID and CONTEXT_APP_PRIVATE_KEY for private checkouts."
+            exit 1
+          fi
+          owner="${repositories%%/*}"
+          names="$(jq -er --arg owner "$owner" '
+            if all(.[]; ascii_downcase | startswith(($owner | ascii_downcase) + "/"))
+            then map(split("/")[1]) | join(",")
+            else error("The configured GitHub App installation must cover one repository owner") end
+          ' <<< "$REPOSITORIES")"
+          printf 'app-owner=%s\napp-repositories=%s\n' "$owner" "$names" >> "$GITHUB_OUTPUT"
+
+      - name: Mint a scoped read-only installation token
+        if: steps.context.outputs.app-owner != ''
+        id: context-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.CONTEXT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CONTEXT_APP_PRIVATE_KEY }}
+          owner: ${{ steps.context.outputs.app-owner }}
+          repositories: ${{ steps.context.outputs.app-repositories }}
+          permission-contents: read
+
+      - name: Clone implementation repositories for reference
+        if: steps.context.outputs.repositories != ''
+        env:
+          REPOSITORIES: ${{ steps.context.outputs.repositories }}
+          GH_TOKEN: ${{ steps.context-token.outputs.token }}
+          GIT_TERMINAL_PROMPT: "0"
+        shell: bash
+        run: |
+          context="$GITHUB_WORKSPACE/.copilot-context"
+          mkdir "$context"
+          credentials=(-c credential.helper=)
+          if [[ -n "$GH_TOKEN" ]]; then
+            credentials+=(-c 'credential.helper=!gh auth git-credential')
+          fi
+          IFS=, read -r -a repositories <<< "$REPOSITORIES"
+          for repository in "${repositories[@]}"; do
+            if ! git "${credentials[@]}" -c http.followRedirects=false clone \
+              --quiet --depth 1 --no-recurse-submodules --template= \
+              "https://github.com/$repository.git" "$context/${repository#*/}"; then
+              echo "::error::Could not clone $repository. Check its name and the GitHub App installation's Contents: read access."
+              exit 1
+            fi
+          done
+
+      - name: Install Graphify and its Copilot skill
+        shell: bash
+        run: |
+          cd "$HOME"
+          export PIPX_BIN_DIR="$HOME/.local/bin"
+          pipx install 'graphifyy==0.9.112'
+          "$PIPX_BIN_DIR/graphify" install --platform copilot
+          test -s "$HOME/.copilot/skills/graphify/SKILL.md"
+          "$PIPX_BIN_DIR/graphify" --version
+          printf '%s\n' "$PIPX_BIN_DIR" >> "$GITHUB_PATH"

@@ -1,0 +1,33 @@
+name: Task
+description: Define a bounded piece of work under a Story.
+title: "[Task] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every Task belongs to exactly one Story. Use GitHub's native sub-issue link to connect this Task to its parent Story. Plan Backlog normally creates Tasks for you.
+  - type: textarea
+    id: deliverable
+    attributes:
+      label: Deliverable
+      description: Describe the bounded result this Task will produce, and the repository it changes.
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: Acceptance checks
+      description: List the tests or other checks that will demonstrate this Task is complete.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: blockers
+    attributes:
+      label: Dependencies or blockers
+      description: List prerequisite Task issue numbers, then add native blocked-by links for each dependency.
+      placeholder: "#456"
+    validations:
+      required: false

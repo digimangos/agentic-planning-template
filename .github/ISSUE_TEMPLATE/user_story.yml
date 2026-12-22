@@ -1,0 +1,33 @@
+name: Story
+description: Capture a user or maintainer outcome and its acceptance criteria.
+title: "[Story] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Opening a Story starts the Clarify Backlog workflow. It asks questions here if anything is unclear, then plans Task sub-issues.
+  - type: textarea
+    id: user_value
+    attributes:
+      label: User Story
+      description: Describe who needs this and the outcome they need.
+      placeholder: As a ..., I want ..., so that ...
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance criteria
+      description: List observable, testable conditions that define success.
+      placeholder: |
+        - [ ] Given ..., when ..., then ...
+        - [ ] ...
+    validations:
+      required: false
+  - type: textarea
+    id: technical_direction
+    attributes:
+      label: Technical direction
+      description: Optional. Key architectural decisions already agreed with the technical contact, such as data storage or components to add or remove. Link any ADR in docs/adr/. Leave blank if there are none.
+    validations:
+      required: false

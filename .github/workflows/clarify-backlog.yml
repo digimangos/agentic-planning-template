@@ -1,0 +1,106 @@
+name: Clarify Backlog
+
+on:
+  issues:
+    types: [opened, labeled, unlabeled]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  clarify:
+    if: >-
+      github.event.issue.state == 'open' &&
+      !github.event.issue.pull_request &&
+      (github.event.issue.type.name == 'Story' || github.event.issue.type.name == 'Task' ||
+       (!github.event.issue.type &&
+        (startsWith(github.event.issue.title, '[Story] ') || startsWith(github.event.issue.title, '[Task] ')))) &&
+      ((github.event_name == 'issues' && github.event.action == 'opened' &&
+        (github.event.issue.type.name == 'Story' ||
+         (!github.event.issue.type && startsWith(github.event.issue.title, '[Story] '))) &&
+        !contains(github.event.issue.labels.*.name, 'awaiting-clarification')) ||
+       (github.event_name == 'issues' && github.event.action == 'labeled' &&
+        github.event.label.name == 'awaiting-clarification') ||
+       (github.event_name == 'issue_comment' && github.event.comment.user.type == 'User' &&
+        contains(github.event.issue.labels.*.name, 'awaiting-clarification')))
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+      pull-requests: write
+    uses: ./.github/workflows/clarify-issues.lock.yml
+    with:
+      issue_number: ${{ format('{0}', github.event.issue.number) }}
+      repositories: ${{ vars.IMPLEMENTATION_REPOSITORIES || '[]' }}
+      technical_contact: ${{ vars.TECHNICAL_CONTACT }}
+    secrets:
+      COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+      SOURCE_READ_TOKEN: ${{ secrets.SOURCE_READ_TOKEN }}
+
+  check-ready:
+    needs: clarify
+    if: >-
+      (github.event.issue.type.name == 'Story' ||
+       (!github.event.issue.type && startsWith(github.event.issue.title, '[Story] '))) &&
+      !contains(github.event.issue.labels.*.name, 'ready-for-planning')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: read
+    outputs:
+      ready: ${{ steps.ready.outputs.ready }}
+    steps:
+      - name: Check whether the Story is ready for planning
+        id: ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          ready="$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" --jq '
+            .state == "open" and any(.labels[]; .name == "ready-for-planning")
+            and all(.labels[]; .name != "awaiting-clarification")
+          ')"
+          echo "ready=$ready" >> "$GITHUB_OUTPUT"
+
+  # Planning runs in this workflow run, not via workflow dispatch, so gh-aw checks
+  # the human who triggered Clarify rather than github-actions[bot].
+  plan:
+    needs: check-ready
+    if: needs.check-ready.outputs.ready == 'true'
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+      pull-requests: write
+    uses: ./.github/workflows/plan-tasks.lock.yml
+    with:
+      issue_number: ${{ format('{0}', github.event.issue.number) }}
+      repositories: ${{ vars.IMPLEMENTATION_REPOSITORIES || '[]' }}
+    secrets:
+      COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+      SOURCE_READ_TOKEN: ${{ secrets.SOURCE_READ_TOKEN }}
+
+  sync-story:
+    needs: plan
+    if: needs.plan.outputs.comment_id != ''
+    permissions:
+      issues: write
+    uses: ./.github/workflows/sync-story.yml
+    with:
+      issue_number: ${{ format('{0}', github.event.issue.number) }}
+      after_planning: true
+
+  sync-task:
+    needs: clarify
+    if: >-
+      !cancelled() &&
+      (github.event.issue.type.name == 'Task' ||
+       (!github.event.issue.type && startsWith(github.event.issue.title, '[Task] '))) &&
+      (needs.clarify.result == 'success' ||
+       (github.event_name == 'issues' && github.event.action == 'unlabeled' &&
+        github.event.label.name == 'awaiting-clarification'))
+    permissions:
+      issues: write
+    uses: ./.github/workflows/sync-story.yml
+    with:
+      issue_number: ${{ format('{0}', github.event.issue.number) }}
