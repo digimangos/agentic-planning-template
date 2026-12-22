@@ -20,4 +20,6 @@ dependencies:
     - digimangos/agent-skills/skills/github-issue-clarification#v1.2.0
     - digimangos/agent-skills/skills/github-issue-delivery#v1.2.0
     - digimangos/agent-skills/skills/repository-understanding-and-adrs#v1.2.0
+    - mattpocock/skills/skills/engineering/domain-modeling#v1.3.2
+    - mattpocock/skills/skills/productivity/grilling#v1.3.2
   mcp: []
