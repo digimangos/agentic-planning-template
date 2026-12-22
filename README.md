@@ -48,7 +48,7 @@ Run `/repo-setup` again to add or remove a repository or to reconfigure credenti
 
 ## Shared skills
 
-APM is required to download these skills: a new repository from this template contains only [`apm.yml`](apm.yml), not the skills themselves. `apm.yml` installs each skill on its own, pinned to a release. `apm install` deploys them into `.agents/skills/` for Copilot and Codex and `.claude/skills/` for Claude Code, and records the exact commit in `apm.lock.yaml`. Commit `apm.yml`, `apm.lock.yaml`, `.gitattributes` and the deployed skills, so cloud sessions and teammates get the same versions without running APM themselves. The template installs four skills from [`digimangos/agent-skills`](https://github.com/digimangos/agent-skills):
+APM is required to download these skills: a new repository from this template contains only [`apm.yml`](apm.yml), not the skills themselves. `apm.yml` installs each skill on its own, pinned to a release. `apm install` deploys them into `.agents/skills/` for Copilot and Codex and `.claude/skills/` for Claude Code, and records the exact commit in `apm.lock.yaml`. Commit `apm.yml`, `apm.lock.yaml`, `.gitattributes` and the deployed skills, so cloud sessions, teammates and the backlog workflows get the same versions without running APM themselves. The backlog workflows follow these skills and stop before the agent starts if `github-issue-clarification`, `github-backlog-planning` or `repository-understanding-and-adrs` is missing from `.agents/skills/`. The template installs four skills from [`digimangos/agent-skills`](https://github.com/digimangos/agent-skills):
 
 | Skill | Purpose |
 | --- | --- |
@@ -64,11 +64,11 @@ Manage skills with APM rather than editing deployed files: `apm install <owner>/
 The [**Locate a checkout**](AGENTS.md#locate-a-checkout) rules in `AGENTS.md` tell the agent where each repository lives:
 
 - **Local:** each repository is cloned once, beside Home (`../<repo>`). For parallel edits, the agent creates a linked worktree from that clone on a task branch under Home's ignored `.worktrees/<repo>` directory, so several agents can work in one repository at once. These are independent repositories, not submodules.
-- **Copilot cloud:** [Copilot Setup Steps](.github/workflows/copilot-setup-steps.yml) shallow-clones the configured repositories into ignored `.copilot-context/<repo>/` directories for read-only reference, without persisting credentials, and installs the pinned [Graphify](https://github.com/Graphify-Labs/graphify) CLI and Copilot skill. Copilot cloud agent picks up this file from the default branch.
+- **Copilot cloud:** [Copilot Setup Steps](.github/workflows/copilot-setup-steps.yml) shallow-clones the configured repositories into ignored `.copilot-context/<repo>/` directories for read-only reference, without persisting credentials. It installs the pinned [Graphify](https://github.com/Graphify-Labs/graphify) CLI and Copilot skill, and builds an offline code graph in each copy's `graphify-out/`. The clone and Graphify steps come from the shared [code context action](https://github.com/digimangos/agentic-planning-workflows#code-context-action), which the backlog workflows also use. Copilot cloud agent picks up this file from the default branch.
 
 ## Backlog workflows
 
-**Clarify Backlog** asks questions and routes Stories to implementation repositories; **Plan Backlog** turns clarified Stories into native Task sub-issues with dependencies. A readiness check promotes the Story when no open Task is blocked on clarification. Implementation repositories are read-only context. The two workflows run independently of Copilot Setup Steps and fetch their own context into `.workflow-context/<repo>/`.
+**Clarify Backlog** asks questions and routes Stories to implementation repositories; **Plan Backlog** turns clarified Stories into native Task sub-issues with dependencies. A readiness check promotes the Story when no open Task is blocked on clarification. Implementation repositories are read-only context. The two workflows run independently of Copilot Setup Steps. They use the same code context action to fetch their own copies into `.workflow-context/<repo>/` with code graphs, and they follow the shared skills committed in `.agents/skills/`.
 
 ```mermaid
 flowchart LR
@@ -108,7 +108,7 @@ Choose **New issue → Story**. The form adds the `[Story] ` title prefix, and `
 
 ## Update the shared workflows
 
-The local clarification and planning workflows, their Markdown sources and `shared/project-context.md`, and `sync-story.yml` come from [`agentic-planning-workflows` commit `2d21b6d`](https://github.com/digimangos/agentic-planning-workflows/commit/2d21b6de78ce78cd220a8e9c81bd606c41fb3dcd) and are distributed under the [ISC license](LICENSE). To upgrade, review a newer revision of [agentic-planning-workflows](https://github.com/digimangos/agentic-planning-workflows). Copy the sources, compiled lock files, shared context, and readiness helper from that same revision, then update this link and test both callers. Do not edit the generated lock files directly.
+The local clarification and planning workflows, their Markdown sources and `shared/project-context.md`, and `sync-story.yml` come from [`agentic-planning-workflows` commit `cb7d297`](https://github.com/digimangos/agentic-planning-workflows/commit/cb7d2977006169636493061d91486a3dcfa33992) and are distributed under the [ISC license](LICENSE). To upgrade, review a newer revision of [agentic-planning-workflows](https://github.com/digimangos/agentic-planning-workflows). Copy the sources, compiled lock files, shared context, and readiness helper from that same revision, then update this link and the code context action pin in Copilot Setup Steps, and test both callers. Do not edit the generated lock files directly.
 
 ## Contributing and license
 
