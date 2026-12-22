@@ -62,9 +62,8 @@ Ask the second round of questions, which depend on Step 1:
 
 1. Which repositories the backlog workflows may read for clarification and planning (`IMPLEMENTATION_REPOSITORIES`). Recommend the chosen repositories, up to 20. Repository names must be distinct ignoring owner and case, and must not be `awaiting-clarification`, `ready-for-planning` or `ready-for-implementation`.
 2. Who answers architectural questions (`TECHNICAL_CONTACT`, a GitHub username). Recommend the user, or leave it unset for a personal Home.
-3. If any of those repositories is private: how the workflows read them. Recommend a fine-grained `SOURCE_READ_TOKEN`. A fine-grained token has one resource owner, so if the private repositories span several owners, raise it and recommend keeping the workflow list to one owner.
-4. If any of those repositories is private: whether Copilot cloud agent sessions should get read-only copies. Recommend yes, with a dedicated GitHub App. The setup workflow supports one App owner, so the same single-owner rule applies.
-5. Whether to adapt the community files that came from the template. Recommend: keep `LICENSE`, because its ISC notice must stay with the template's files; keep the issue forms and pull request template; and rewrite `CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md` and `CODE_OF_CONDUCT.md` for this Home, with its maintainers as contacts, or remove them for a personal Home.
+3. If any of those repositories is private: how the backlog workflows and Copilot cloud agent sessions read them. Recommend one dedicated GitHub App for both, which mints short-lived read-only tokens. The alternative is a fine-grained `SOURCE_READ_TOKEN`, which covers the workflows only and leaves cloud sessions without private copies. Both cover one owner, so if the private repositories span several owners, raise it and recommend keeping the list to one owner.
+4. Whether to adapt the community files that came from the template. Recommend: keep `LICENSE`, because its ISC notice must stay with the template's files; keep the issue forms and pull request template; and rewrite `CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md` and `CODE_OF_CONDUCT.md` for this Home, with its maintainers as contacts, or remove them for a personal Home.
 
 Then show:
 
@@ -73,7 +72,7 @@ Then show:
   - repo-specific: stays in its repository
   - installed: stays installed. Recommend adding a published package to `apm.yml` when the team should share it and APM can install it (`owner/repo/path/to/skill#<tag>`, one entry per skill as the template does, or `owner/repo#<tag>` for a whole bundle).
 - The new `AGENTS.md` sections that change: the title and intro, and **Other Repos** with one row per repository: `[<name>](<clone URL>) (<what it is>)`, its local path, and what to read first. Add a hint where a repository needs one. Keep the **Locate a checkout** rules and the `.worktrees/` example, changing only the example repository name. Past about 20 repositories, group the rows into one file per area under `docs/repos/` and point at those files instead.
-- The community-file changes from question 5.
+- The community-file changes from question 4.
 - The `apm.yml` changes: targets, and any packages added or removed. Say whether the APM CLI will be installed.
 - The GitHub configuration from Step 5, listing each name, where it goes and why. Values come later.
 
@@ -106,9 +105,9 @@ Copilot cloud agent sessions read **Agents** secrets and variables. The backlog 
 | `COPILOT_GITHUB_TOKEN` | Secret | Actions | Always. The backlog workflows use it for Copilot. |
 | `IMPLEMENTATION_REPOSITORIES` | Variable | Actions and Agents | When Home points at implementation repositories. |
 | `TECHNICAL_CONTACT` | Variable | Actions | Optional. |
-| `SOURCE_READ_TOKEN` | Secret | Actions | When a listed repository is private. |
-| `CONTEXT_APP_CLIENT_ID` | Variable | Actions and Agents | When cloud sessions need private repositories. |
+| `CONTEXT_APP_CLIENT_ID` | Variable | Actions and Agents | When a listed repository is private and the user chose the App. |
 | `CONTEXT_APP_PRIVATE_KEY` | Secret | Actions and Agents | With `CONTEXT_APP_CLIENT_ID`. Set both or neither. |
+| `SOURCE_READ_TOKEN` | Secret | Actions | When a listed repository is private and the user chose a token instead. |
 
 ### Copilot token
 
@@ -135,9 +134,9 @@ gh variable set TECHNICAL_CONTACT --repo <owner>/<home> --body '<username>'
 
 `gh variable set` cannot write Agents variables. Ask the user to add `IMPLEMENTATION_REPOSITORIES` with the same value under **Settings → Secrets and variables → Agents → Variables**, and confirm when done.
 
-### Private source for the backlog workflows
+### Private source with a token
 
-Ask the user to create a fine-grained personal access token with:
+Only when the user chose a token instead of the App. Ask them to create a fine-grained personal access token with:
 
 - **Resource owner:** the owner of the private repositories. An organization may need to approve the token.
 - **Repository access:** only the listed private repositories.
@@ -149,9 +148,9 @@ Then they run:
 gh secret set SOURCE_READ_TOKEN --repo <owner>/<home>
 ```
 
-### Private source for Copilot cloud agent sessions
+### Private source with a GitHub App
 
-Ask the user to create a dedicated GitHub App owned by the repositories' owner:
+The backlog workflows and Copilot cloud agent sessions share this App. Ask the user to create a dedicated GitHub App owned by the repositories' owner:
 
 - Turn off **Webhook**. Grant only **Repository permissions → Contents: Read-only**.
 - Install it on that owner with **Only select repositories**, choosing just the listed repositories.

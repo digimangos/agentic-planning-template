@@ -92,9 +92,9 @@ The repo-setup skill guides you through these. **Actions** values are under **Se
 | `COPILOT_GITHUB_TOKEN` | Secret | Actions | Required to run the [GitHub Copilot engine](https://github.github.io/gh-aw/reference/auth/#copilot_github_token). A fine-grained personal access token owned by your user account with **Account permissions → Copilot Requests: Read**, from an account with a Copilot license. |
 | `IMPLEMENTATION_REPOSITORIES` | Variable | Actions and Agents | JSON array such as `["your-org/web","your-org/api"]`. Leave unset for backlog-only use. Use at most 20 distinct repository names, ignoring case; do not use lifecycle label names as repository names. |
 | `TECHNICAL_CONTACT` | Variable | Actions | Optional GitHub username without `@` for clarification questions that need an architectural decision. |
-| `SOURCE_READ_TOKEN` | Secret | Actions | Required by the two agentic workflows for private implementation context. Use a fine-grained token limited to **Contents: Read-only** on the listed private repositories. Omit for public-only or backlog-only use. |
-| `CONTEXT_APP_CLIENT_ID` | Variable | Actions and Agents | GitHub App client ID for private checkout during **Copilot Setup Steps**. |
-| `CONTEXT_APP_PRIVATE_KEY` | Secret | Actions and Agents | Private key for that App. Set both App values or neither. Install the App on the owner of the listed repositories, granting access only to those repositories and only **Contents: Read-only**. App-backed setup supports one implementation repository owner. |
+| `CONTEXT_APP_CLIENT_ID` | Variable | Actions and Agents | Client ID of a GitHub App that reads the private implementation repositories, for both the backlog workflows and **Copilot Setup Steps**. Each run mints a short-lived token limited to the listed repositories. Omit for public-only or backlog-only use. |
+| `CONTEXT_APP_PRIVATE_KEY` | Secret | Actions and Agents | Private key for that App. Set both App values or neither. Install the App on the owner of the listed repositories, granting access only to those repositories and only **Contents: Read-only**. The App covers one implementation repository owner. |
+| `SOURCE_READ_TOKEN` | Secret | Actions | Alternative to the App for the backlog workflows only: a fine-grained token limited to **Contents: Read-only** on the listed private repositories. The App takes precedence when both are set. |
 
 ### Open a Story
 
@@ -108,7 +108,7 @@ Choose **New issue → Story**. The form adds the `[Story] ` title prefix, and `
 
 ## Update the shared workflows
 
-The local clarification and planning workflows, their Markdown sources and `shared/project-context.md`, and `sync-story.yml` come from [`agentic-planning-workflows` commit `cb7d297`](https://github.com/digimangos/agentic-planning-workflows/commit/cb7d2977006169636493061d91486a3dcfa33992) and are distributed under the [ISC license](LICENSE). To upgrade, review a newer revision of [agentic-planning-workflows](https://github.com/digimangos/agentic-planning-workflows). Copy the sources, compiled lock files, shared context, and readiness helper from that same revision, then update this link and the code context action pin in Copilot Setup Steps, and test both callers. Do not edit the generated lock files directly.
+The local clarification and planning workflows, their Markdown sources and `shared/project-context.md`, and `sync-story.yml` come from [`agentic-planning-workflows` commit `2ae2efc`](https://github.com/digimangos/agentic-planning-workflows/commit/2ae2efcc43883eaa6920bd217e260b72c83aede0) and are distributed under the [ISC license](LICENSE). To upgrade, review a newer revision of [agentic-planning-workflows](https://github.com/digimangos/agentic-planning-workflows). Copy the sources, compiled lock files, shared context, and readiness helper from that same revision, then update this link and the code context action pin in Copilot Setup Steps, and test both callers. Do not edit the generated lock files directly.
 
 ## Contributing and license
 
