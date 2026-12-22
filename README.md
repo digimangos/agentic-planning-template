@@ -108,7 +108,7 @@ Choose **New issue → Story**. The form adds the `[Story] ` title prefix, and `
 
 ## Update the shared workflows
 
-The local clarification and planning workflows, their Markdown sources and `shared/project-context.md`, and `sync-story.yml` come from [`agentic-planning-workflows` commit `c1b42f8`](https://github.com/digimangos/agentic-planning-workflows/commit/c1b42f8334b55fd55b75d526e61c343caf9e8833) and are distributed under the [ISC license](LICENSE). To upgrade, review a newer revision of [agentic-planning-workflows](https://github.com/digimangos/agentic-planning-workflows). Copy the sources, compiled lock files, shared context, and readiness helper from that same revision, then update this link and test both callers. Do not edit the generated lock files directly.
+The local clarification and planning workflows, their Markdown sources and `shared/project-context.md`, and `sync-story.yml` come from [`agentic-planning-workflows` commit `2d21b6d`](https://github.com/digimangos/agentic-planning-workflows/commit/2d21b6de78ce78cd220a8e9c81bd606c41fb3dcd) and are distributed under the [ISC license](LICENSE). To upgrade, review a newer revision of [agentic-planning-workflows](https://github.com/digimangos/agentic-planning-workflows). Copy the sources, compiled lock files, shared context, and readiness helper from that same revision, then update this link and test both callers. Do not edit the generated lock files directly.
 
 ## Contributing and license
 
