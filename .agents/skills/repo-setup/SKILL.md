@@ -36,7 +36,7 @@ Find every git repository in Home's parent folder and under the user's home dire
 
 In the first round, ask:
 
-1. Which repositories Home points at. Recommend those with recent commits that share Home's owner.
+1. Which repositories Home points at. Recommend those with recent commits that share Home's owner. Home is the planning repository: it holds its own copies of the planning workflows and the shared skills. So leave out the repositories they come from, such as `agentic-planning-template`, `agentic-planning-workflows` and `agent-skills`, unless the team develops them.
 2. Whether Home is personal or shared with a team. Recommend shared when the owner is an organization.
 3. Which file the user's harness loads at session start: `AGENTS.md`, `CLAUDE.md` or both. Copilot CLI and Codex read `AGENTS.md`; Claude Code reads `CLAUDE.md`. Recommend what their setup shows. The answer also confirms APM's `targets` in `apm.yml`. The template sets `copilot` and `codex` (`.agents/skills/`) and `claude` (`.claude/skills/`); recommend keeping all three, which suits teams using different agents.
 4. Where child repositories live locally. Recommend sibling folders beside Home (`../<repo>`), with isolated parallel work in Home's ignored `.worktrees/<repo>`.

@@ -1,6 +1,6 @@
 # Home
 
-This is the team's starting point for work across our repositories. Run your agent from here. Shared skills live in `.agents/skills/`, with copies for Claude Code in `.claude/skills/`; see [Shared skills](#shared-skills) for how they are installed. Shared docs and architecture decisions live in `docs/`. Application code, infrastructure and repository-specific guidance stay in their own repositories, listed under [Other Repos](#other-repos).
+This is the team's starting point for work across our repositories, and its planning repository: the backlog, the clarification and planning workflows in `.github/workflows/`, shared skills and architecture decisions all live here. Run your agent from here. Shared skills live in `.agents/skills/`, with copies for Claude Code in `.claude/skills/`; see [Shared skills](#shared-skills) for how they are installed. Shared docs and architecture decisions live in `docs/`. Application code, infrastructure and repository-specific guidance stay in their own repositories, listed under [Other Repos](#other-repos).
 
 If the Other Repos section still says no repositories are configured, use the [repo-setup skill](.agents/skills/repo-setup/SKILL.md) before anything else.
 
