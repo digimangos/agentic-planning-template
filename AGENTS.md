@@ -45,7 +45,7 @@ No repositories are configured yet. The repo-setup skill replaces this paragraph
 
 ### Locate a checkout
 
-1. **Copilot cloud:** Use the pre-provisioned read-only copy in `.copilot-context/<repo>`. If it is missing or inaccessible, report it; do not clone a replacement or edit application code from a Home cloud task.
+1. **Copilot cloud:** Use the pre-provisioned read-only copy in `.copilot-context/<repo>`, and query its code graph with `graphify` where `graphify-out/` exists. If it is missing or inaccessible, report it; do not clone a replacement or edit application code from a Home cloud task.
 2. **Local:** Prefer an existing `.worktrees/<repo>` in the active Home checkout. Otherwise use `../<repo>` when it is the intended checkout (the default in an ordinary workspace). A linked Home worktree does not imply its siblings are isolated; for parallel edits, use a nested checkout unless a specific sibling is explicitly designated for the task. For ordinary local work, clone a missing repo into its sibling path.
 3. **Isolated local work:** Run `git worktree list` in Home to find its primary checkout, even when the workspace tool put the active worktree elsewhere. If the primary checkout has a sibling clone of the repo, create a linked worktree from that clone on a fresh task branch. Otherwise clone only the needed repo under `.worktrees/<repo>` and create a task branch there. Do not edit the shared clone or reuse another task's checkout. Before using any candidate, confirm its Git root and `origin` match the intended repository.
 

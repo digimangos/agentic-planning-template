@@ -64,37 +64,19 @@ jobs:
           repositories: ${{ steps.context.outputs.app-repositories }}
           permission-contents: read
 
-      - name: Clone implementation repositories for reference
-        if: steps.context.outputs.repositories != ''
-        env:
-          REPOSITORIES: ${{ steps.context.outputs.repositories }}
-          GH_TOKEN: ${{ steps.context-token.outputs.token }}
-          GIT_TERMINAL_PROMPT: "0"
-        shell: bash
-        run: |
-          context="$GITHUB_WORKSPACE/.copilot-context"
-          mkdir "$context"
-          credentials=(-c credential.helper=)
-          if [[ -n "$GH_TOKEN" ]]; then
-            credentials+=(-c 'credential.helper=!gh auth git-credential')
-          fi
-          IFS=, read -r -a repositories <<< "$REPOSITORIES"
-          for repository in "${repositories[@]}"; do
-            if ! git "${credentials[@]}" -c http.followRedirects=false clone \
-              --quiet --depth 1 --no-recurse-submodules --template= \
-              "https://github.com/$repository.git" "$context/${repository#*/}"; then
-              echo "::error::Could not clone $repository. Check its name and the GitHub App installation's Contents: read access."
-              exit 1
-            fi
-          done
+      - name: Clone implementation repositories and build code graphs
+        id: code-context
+        uses: digimangos/agentic-planning-workflows/.github/actions/code-context@cb7d2977006169636493061d91486a3dcfa33992 # main
+        with:
+          repositories: ${{ vars.IMPLEMENTATION_REPOSITORIES || '[]' }}
+          token: ${{ steps.context-token.outputs.token }}
+          path: .copilot-context
 
-      - name: Install Graphify and its Copilot skill
+      - name: Install the Graphify Copilot skill
         shell: bash
+        env:
+          GRAPHIFY_BIN: ${{ steps.code-context.outputs.graphify-bin }}
         run: |
           cd "$HOME"
-          export PIPX_BIN_DIR="$HOME/.local/bin"
-          pipx install 'graphifyy==0.9.112'
-          "$PIPX_BIN_DIR/graphify" install --platform copilot
+          "$GRAPHIFY_BIN/graphify" install --platform copilot
           test -s "$HOME/.copilot/skills/graphify/SKILL.md"
-          "$PIPX_BIN_DIR/graphify" --version
-          printf '%s\n' "$PIPX_BIN_DIR" >> "$GITHUB_PATH"

@@ -93,7 +93,7 @@ Settle open items in further rounds. Done when the user approves the table, `AGE
 5. Copy each shared item that is not available as a package in, keeping skill folders whole. Do not overwrite a folder APM deployed. List new skills in the README's skills table.
 6. In each child repository, on a new local branch, remove the copies that moved, including skills now provided by an `apm.yml` package. Repository-specific material stays.
 7. Clone any chosen repository that is missing locally into its agreed path.
-8. Commit in Home, including `apm.yml`, `apm.lock.yaml`, `.gitattributes` and the deployed skills in `.agents/skills/` and `.claude/skills/`, so cloud sessions and teammates without APM get the same skills. Do not commit `apm_modules/`. Pushing Home and the child branches is the user's call. The cloud setup and backlog workflows read `AGENTS.md` and the workflow files from the default branch, so ask before continuing if the commit is not pushed there.
+8. Commit in Home, including `apm.yml`, `apm.lock.yaml`, `.gitattributes` and the deployed skills in `.agents/skills/` and `.claude/skills/`, so cloud sessions, teammates without APM and the backlog workflows get the same skills; the workflows stop if their skills are missing from `.agents/skills/`. Do not commit `apm_modules/`. Pushing Home and the child branches is the user's call. The cloud setup and backlog workflows read `AGENTS.md` and the workflow files from the default branch, so ask before continuing if the commit is not pushed there.
 
 ## Step 5: Configure GitHub
 
