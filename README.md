@@ -48,14 +48,16 @@ Run `/repo-setup` again to add or remove a repository or to reconfigure credenti
 
 ## Shared skills
 
-APM is required to download these skills: a new repository from this template contains only [`apm.yml`](apm.yml), not the skills themselves. `apm.yml` installs each skill on its own, pinned to a release. `apm install` deploys them into `.agents/skills/` for Copilot and Codex and `.claude/skills/` for Claude Code, and records the exact commit in `apm.lock.yaml`. Commit `apm.yml`, `apm.lock.yaml`, `.gitattributes` and the deployed skills, so cloud sessions, teammates and the backlog workflows get the same versions without running APM themselves. The backlog workflows follow these skills and stop before the agent starts if `github-issue-clarification`, `github-backlog-planning` or `repository-understanding-and-adrs` is missing from `.agents/skills/`. The template installs four skills from [`digimangos/agent-skills`](https://github.com/digimangos/agent-skills):
+APM is required to download these skills: a new repository from this template contains only [`apm.yml`](apm.yml), not the skills themselves. `apm.yml` installs each skill on its own, pinned to a release. `apm install` deploys them into `.agents/skills/` for Copilot and Codex and `.claude/skills/` for Claude Code, and records the exact commit in `apm.lock.yaml`. Commit `apm.yml`, `apm.lock.yaml`, `.gitattributes` and the deployed skills, so cloud sessions, teammates and the backlog workflows get the same versions without running APM themselves. The backlog workflows follow these skills and stop before the agent starts if `github-issue-clarification`, `github-backlog-planning` or `repository-understanding-and-adrs` is missing from `.agents/skills/`. The template installs six skills:
 
-| Skill | Purpose |
-| --- | --- |
-| `github-backlog-planning` | Capture requirements and plan or triage work as User Stories and Tasks |
-| `github-issue-clarification` | Turn an issue into a plain-English user story with testable acceptance criteria |
-| `github-issue-delivery` | Implement ready issues and review or merge their pull requests |
-| `repository-understanding-and-adrs` | Trace repository structure for code context and record architecture decisions |
+| Skill | Source | Purpose |
+| --- | --- | --- |
+| `github-backlog-planning` | [digimangos/agent-skills](https://github.com/digimangos/agent-skills) | Capture requirements and plan or triage work as User Stories and Tasks |
+| `github-issue-clarification` | [digimangos/agent-skills](https://github.com/digimangos/agent-skills) | Turn an issue into a plain-English user story with testable acceptance criteria |
+| `github-issue-delivery` | [digimangos/agent-skills](https://github.com/digimangos/agent-skills) | Implement ready issues and review or merge their pull requests |
+| `repository-understanding-and-adrs` | [digimangos/agent-skills](https://github.com/digimangos/agent-skills) | Trace repository structure for code context and record architecture decisions |
+| `domain-modeling` | [mattpocock/skills](https://github.com/mattpocock/skills) | Sharpen domain terminology and record glossaries and architectural decisions |
+| `grilling` | [mattpocock/skills](https://github.com/mattpocock/skills) | Stress-test plans and ideas through structured decision rounds |
 
 Manage skills with APM rather than editing deployed files: `apm install <owner>/<repo>/<path-to-skill>#<tag>` adds one skill, `apm uninstall` removes one, `apm outdated` lists newer releases, and `apm update` moves to them. Keep the four `digimangos/agent-skills` entries on the same tag, because the skills link to each other. Skills that belong only to this Home, such as [`repo-setup`](.agents/skills/repo-setup/SKILL.md), live in `.agents/skills/` directly.
 
@@ -116,4 +118,4 @@ To report a problem with the template or propose a change, see [CONTRIBUTING.md]
 
 ## Acknowledgements
 
-The Home repository concept, and the inventory, decision-round and approval steps in the repo-setup skill, are based on Matt Pocock's [Home Repo pattern](https://www.aihero.dev/the-home-repo-pattern). The worktree conventions, the App-authenticated Copilot cloud setup and the shared skills in [`digimangos/agent-skills`](https://github.com/digimangos/agent-skills) are improvements by [@digimangos](https://github.com/digimangos).
+The Home repository concept, and the inventory, decision-round and approval steps in the repo-setup skill, are based on Matt Pocock's [Home Repo pattern](https://www.aihero.dev/the-home-repo-pattern). The `domain-modeling` and `grilling` skills are his, installed from [`mattpocock/skills`](https://github.com/mattpocock/skills) under its MIT license. The worktree conventions, the App-authenticated Copilot cloud setup and the shared skills in [`digimangos/agent-skills`](https://github.com/digimangos/agent-skills) are improvements by [@digimangos](https://github.com/digimangos).
