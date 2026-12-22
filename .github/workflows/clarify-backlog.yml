@@ -33,10 +33,12 @@ jobs:
     with:
       issue_number: ${{ format('{0}', github.event.issue.number) }}
       repositories: ${{ vars.IMPLEMENTATION_REPOSITORIES || '[]' }}
+      source_app_client_id: ${{ vars.CONTEXT_APP_CLIENT_ID }}
       technical_contact: ${{ vars.TECHNICAL_CONTACT }}
     secrets:
       COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
       SOURCE_READ_TOKEN: ${{ secrets.SOURCE_READ_TOKEN }}
+      SOURCE_APP_PRIVATE_KEY: ${{ secrets.CONTEXT_APP_PRIVATE_KEY }}
 
   check-ready:
     needs: clarify
@@ -76,9 +78,11 @@ jobs:
     with:
       issue_number: ${{ format('{0}', github.event.issue.number) }}
       repositories: ${{ vars.IMPLEMENTATION_REPOSITORIES || '[]' }}
+      source_app_client_id: ${{ vars.CONTEXT_APP_CLIENT_ID }}
     secrets:
       COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
       SOURCE_READ_TOKEN: ${{ secrets.SOURCE_READ_TOKEN }}
+      SOURCE_APP_PRIVATE_KEY: ${{ secrets.CONTEXT_APP_PRIVATE_KEY }}
 
   sync-story:
     needs: plan
